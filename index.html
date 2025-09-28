@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applied Linear Algebra Playbook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Soothing & Trustworthy -->
+    <!-- Application Structure Plan: The application is structured as an interactive dashboard with four main "Playbooks," each tackling a core concept from the user's study materials (Systems of Equations, The Four Subspaces, Linear Transformations, Orthogonality & Decompositions). This thematic structure, rather than mirroring the PDFs, allows for a task-oriented approach to revision. The user can select a playbook to focus on a specific problem type. Within each playbook, interactive elements like tabbed navigation, step-by-step reveal buttons, and dynamic charts break down complex methods into digestible parts. This design was chosen to transform passive study material into an active learning tool, making it easier for the user to understand and recall the problem-solving "hacks" for their exam. -->
+    <!-- Visualization & Content Choices: Content from the PDFs is synthesized into interactive modules. For "The Four Subspaces," a Chart.js bar chart is used to visually represent the Rank-Nullity theorem (Goal: Compare). For "Least Squares," a Chart.js scatter plot with a regression line visualizes the concept of "best fit" (Goal: Relationships). The Gram-Schmidt process is presented as a step-by-step HTML/CSS diagram updated with JS (Goal: Organize, Change). This avoids static diagrams and reinforces the procedural nature of the algorithm. Matrix operations are shown using styled HTML tables, with JS used to highlight pivot columns or specific rows to connect the abstract concept to a visual cue (Goal: Inform, Organize). All choices prioritize clarity and interaction, using Canvas for charts and structured HTML/CSS for diagrams, adhering to the NO SVG/Mermaid constraint. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* A light, calming blue-gray */
+        }
+        .playbook-card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        .playbook-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+        .tab-button.active {
+            background-color: #3b82f6; /* A trustworthy blue */
+            color: white;
+        }
+        .matrix {
+            display: inline-block;
+            margin: 10px;
+            padding: 5px;
+            border-left: 2px solid #475569;
+            border-right: 2px solid #475569;
+        }
+        .matrix table {
+            border-collapse: collapse;
+        }
+        .matrix td {
+            padding: 5px 10px;
+            text-align: center;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900">Applied Linear Algebra Playbook</h1>
+            <p class="text-lg text-slate-600 mt-2">Your interactive revision guide for the final exam.</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Playbook 1: Systems of Linear Equations -->
+            <section id="playbook1" class="playbook-card p-6">
+                <h2 class="text-2xl font-bold mb-4 text-blue-600">Playbook 1: Solving Systems of Equations</h2>
+                <p class="mb-6 text-slate-600">Master the techniques for determining if a system has a unique, infinite, or no solution. This playbook covers consistency problems involving parameters like α and β.</p>
+                <div class="space-y-4">
+                    <h3 class="text-lg font-semibold">The Hack: Consistency Check</h3>
+                     <div class="bg-slate-100 p-4 rounded-lg space-y-3">
+                        <p><strong>Step 1:</strong> Write the system as an augmented matrix [A|b].</p>
+                        <p><strong>Step 2:</strong> Use row operations to get the matrix into Row Echelon Form.</p>
+                        <p><strong>Step 3:</strong> Analyze the last non-zero row. If it looks like `[0 ... 0 | k | m]`, the solution depends on k and m.</p>
+                        <ul class="list-disc list-inside pl-4 text-sm space-y-2">
+                            <li><strong class="text-red-600">No Solution:</strong> The row is `[0 0 0 | non-zero]`. (e.g., `k=0, m≠0`)</li>
+                            <li><strong class="text-green-600">Infinite Solutions:</strong> The row is `[0 0 0 | 0]`. (e.g., `k=0, m=0`)</li>
+                            <li><strong class="text-blue-600">Unique Solution:</strong> The pivot `k` is not zero (`k≠0`).</li>
+                        </ul>
+                    </div>
+                    <h3 class="text-lg font-semibold mt-4">Example: Q3 from Practice Set 1</h3>
+                    <p class="text-sm text-slate-500">For what values of α and β does the system have no/unique/infinite solutions?</p>
+                    <div class="flex items-center justify-center space-x-4">
+                        <div class="matrix">
+                            <table>
+                                <tr><td>1</td><td>-1</td><td>1</td></tr>
+                                <tr><td>1</td><td>1</td><td>1</td></tr>
+                                <tr><td>2</td><td>3</td><td>α</td></tr>
+                            </table>
+                        </div>
+                        <div class="matrix">
+                            <table>
+                                <tr><td>x</td></tr>
+                                <tr><td>y</td></tr>
+                                <tr><td>z</td></tr>
+                            </table>
+                        </div>
+                        <span>=</span>
+                        <div class="matrix">
+                            <table>
+                                <tr><td>1</td></tr>
+                                <tr><td>3</td></tr>
+                                <tr><td>β</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="p1-steps" class="space-y-2">
+                        <button onclick="showStep('p1', 1)" class="w-full text-left font-semibold p-2 bg-blue-100 rounded">Show Step 1: Row Reduction →</button>
+                        <div id="p1-step-1" class="step-content p-4 bg-slate-50 rounded-lg">
+                            <p>The augmented matrix reduces to:</p>
+                             <div class="flex items-center justify-center">
+                                <div class="matrix">
+                                    <table>
+                                        <tr><td>1</td><td>-1</td><td>1</td><td style="border-left: 1px solid #ccc; padding-left: 10px;">1</td></tr>
+                                        <tr><td>0</td><td>1</td><td>0</td><td style="border-left: 1px solid #ccc; padding-left: 10px;">1</td></tr>
+                                        <tr><td>0</td><td>0</td><td>α-2</td><td style="border-left: 1px solid #ccc; padding-left: 10px;">β-7</td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="showStep('p1', 2)" class="w-full text-left font-semibold p-2 bg-blue-100 rounded">Show Step 2: Analysis →</button>
+                        <div id="p1-step-2" class="step-content p-4 bg-slate-50 rounded-lg">
+                            <p>The last row implies <span class="font-mono">(α-2)z = β-7</span>.</p>
+                            <ul class="list-disc list-inside pl-4 mt-2">
+                                <li><strong>No Solution</strong> if <span class="font-mono text-red-600">α=2, β≠7</span>.</li>
+                                <li><strong>Infinite Solutions</strong> if <span class="font-mono text-green-600">α=2, β=7</span>.</li>
+                                <li><strong>Unique Solution</strong> if <span class="font-mono text-blue-600">α≠2</span>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Playbook 2: The Four Fundamental Subspaces -->
+            <section id="playbook2" class="playbook-card p-6">
+                <h2 class="text-2xl font-bold mb-4 text-blue-600">Playbook 2: The Four Subspaces</h2>
+                <p class="mb-6 text-slate-600">A deep dive into any matrix. Learn the fast way to find the rank, nullity, and the bases for the Row, Column, and Null Spaces using the RREF.</p>
+                <div class="space-y-4">
+                    <h3 class="text-lg font-semibold">Example: Q38 from Practice Set 2</h3>
+                    <div id="p2-tabs-buttons" class="flex space-x-2 mb-4 overflow-x-auto">
+                        <button class="tab-button active" onclick="showTab('p2', 'rref')">RREF</button>
+                        <button class="tab-button" onclick="showTab('p2', 'row')">Row Space</button>
+                        <button class="tab-button" onclick="showTab('p2', 'col')">Column Space</button>
+                        <button class="tab-button" onclick="showTab('p2', 'null')">Null Space</button>
+                    </div>
+                    <div id="p2-content">
+                        <div id="p2-rref" class="p2-tab-content">
+                            <h4 class="font-semibold">Hack: The RREF is Key</h4>
+                            <p class="text-sm text-slate-500 mb-2">Everything starts by reducing the original matrix to its Row-Reduced Echelon Form (RREF). This single form gives you all the information you need.</p>
+                            <div class="bg-slate-100 p-4 rounded-lg text-center">
+                                <p>Original Matrix A:</p>
+                                <div class="matrix">
+                                    <table>
+                                        <tr><td>1</td><td>0</td><td>-2</td><td>1</td><td>0</td></tr>
+                                        <tr><td>0</td><td>-1</td><td>-3</td><td>1</td><td>3</td></tr>
+                                        <tr><td>-2</td><td>-1</td><td>1</td><td>-1</td><td>3</td></tr>
+                                        <tr><td>0</td><td>3</td><td>9</td><td>0</td><td>-12</td></tr>
+                                    </table>
+                                </div>
+                                <p class="my-2 text-2xl">↓</p>
+                                <p>RREF(A):</p>
+                                <div class="matrix">
+                                    <table>
+                                        <tr><td class="bg-blue-200 rounded-full">1</td><td>0</td><td>-2</td><td>0</td><td>1</td></tr>
+                                        <tr><td>0</td><td class="bg-blue-200 rounded-full">1</td><td>3</td><td>0</td><td>-4</td></tr>
+                                        <tr><td>0</td><td>0</td><td>0</td><td class="bg-blue-200 rounded-full">1</td><td>-1</td></tr>
+                                        <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                                    </table>
+                                </div>
+                                <p class="text-xs mt-2">Leading 1s (pivots) are highlighted.</p>
+                            </div>
+                        </div>
+                        <div id="p2-row" class="p2-tab-content" style="display:none;">
+                            <h4 class="font-semibold">Hack: Row Space Basis</h4>
+                            <p class="text-sm text-slate-500 mb-2">The basis for the row space is simply the set of all non-zero rows from the RREF.</p>
+                             <div class="bg-slate-100 p-4 rounded-lg">
+                                <p>There are 3 non-zero rows, so <strong class="text-blue-600">Rank = 3</strong>.</p>
+                                <p class="mt-2">Basis: { (1,0,-2,0,1), (0,1,3,0,-4), (0,0,0,1,-1) }</p>
+                            </div>
+                        </div>
+                        <div id="p2-col" class="p2-tab-content" style="display:none;">
+                            <h4 class="font-semibold">Hack: Column Space Basis</h4>
+                            <p class="text-sm text-slate-500 mb-2">Identify the pivot columns in the RREF (cols 1, 2, 4). The basis is the corresponding columns from the <span class="font-bold">original matrix A</span>.</p>
+                             <div class="bg-slate-100 p-4 rounded-lg">
+                                <p>Basis: { [1,0,-2,0]<sup>T</sup>, [0,-1,-1,3]<sup>T</sup>, [1,1,-1,0]<sup>T</sup> }</p>
+                            </div>
+                        </div>
+                         <div id="p2-null" class="p2-tab-content" style="display:none;">
+                            <h4 class="font-semibold">Hack: Null Space Basis</h4>
+                            <p class="text-sm text-slate-500 mb-2">Solve Ax=0 using the RREF. Express pivot variables in terms of free variables (x₃, x₅). The vectors multiplying the free variables form the basis.</p>
+                             <div class="bg-slate-100 p-4 rounded-lg">
+                                 <p class="font-mono text-sm">x₁ = 2x₃ - x₅<br>x₂ = -3x₃ + 4x₅<br>x₄ = x₅</p>
+                                <p class="mt-2">There are 2 free variables, so <strong class="text-blue-600">Nullity = 2</strong>.</p>
+                                <p class="mt-2">Basis: { [2,-3,1,0,0]<sup>T</sup>, [-1,4,0,1,1]<sup>T</sup> }</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container mt-4">
+                        <canvas id="rankNullityChart"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Playbook 3: Linear Transformations -->
+            <section id="playbook3" class="playbook-card p-6">
+                 <h2 class="text-2xl font-bold mb-4 text-blue-600">Playbook 3: Linear Transformations</h2>
+                <p class="mb-6 text-slate-600">Understand the core properties of transformations: finding the kernel and range, checking for invertibility, and changing bases.</p>
+                <div class="space-y-4">
+                     <h3 class="text-lg font-semibold">The Hack: The Standard Matrix is Your Friend</h3>
+                     <p class="text-sm text-slate-500 mb-2">Most problems with transformation formulas like T(x,y,z) become easier once you find the standard matrix A. Its columns are T(1,0,0), T(0,1,0), etc.</p>
+                     
+                     <div class="bg-slate-100 p-4 rounded-lg">
+                        <h4 class="font-semibold">Invertibility Check</h4>
+                        <p class="text-sm">A transformation T is invertible if and only if its standard matrix A is invertible. The quickest check:</p>
+                        <p class="mt-2 text-center text-lg font-bold text-blue-600">det(A) ≠ 0</p>
+                     </div>
+
+                     <div class="bg-slate-100 p-4 rounded-lg">
+                        <h4 class="font-semibold">Change of Basis Formula</h4>
+                        <p class="text-sm">The matrix of T relative to a basis B, denoted [T]<sub>B</sub>, is found by:</p>
+                        <p class="mt-2 text-center text-lg font-bold text-blue-600">[T]<sub>B</sub> = P<sup>-1</sup>AP</p>
+                        <p class="text-xs text-center mt-1">where P is the matrix whose columns are the vectors of basis B.</p>
+                     </div>
+                </div>
+            </section>
+
+            <!-- Playbook 4: Orthogonality & Decompositions -->
+             <section id="playbook4" class="playbook-card p-6">
+                <h2 class="text-2xl font-bold mb-4 text-blue-600">Playbook 4: Orthogonality & Decompositions</h2>
+                <p class="mb-6 text-slate-600">Learn the key algorithms for working with orthogonal vectors: Gram-Schmidt, QR Factorization, Singular Values, and finding the "best fit" solution with Least Squares.</p>
+                <div id="p4-tabs-buttons" class="flex space-x-2 mb-4 overflow-x-auto">
+                    <button class="tab-button active" onclick="showTab('p4', 'gs')">Gram-Schmidt</button>
+                    <button class="tab-button" onclick="showTab('p4', 'svd')">Singular Values</button>
+                    <button class="tab-button" onclick="showTab('p4', 'ls')">Least Squares</button>
+                </div>
+                <div id="p4-content">
+                    <div id="p4-gs" class="p4-tab-content">
+                        <h4 class="font-semibold">Hack: The Gram-Schmidt Process</h4>
+                        <p class="text-sm text-slate-500 mb-2">This process converts any basis into an orthogonal one. For each new vector, subtract its projections onto the previous orthogonal vectors you've already found.</p>
+                        <div class="bg-slate-100 p-4 rounded-lg font-mono text-sm space-y-2">
+                           <p>w₁ = v₁</p>
+                           <p>w₂ = v₂ - ( (v₂·w₁)/(w₁·w₁) ) w₁</p>
+                           <p>w₃ = v₃ - ( (v₃·w₁)/(w₁·w₁) ) w₁ - ( (v₃·w₂)/(w₂·w₂) ) w₂</p>
+                        </div>
+                         <p class="text-xs text-center mt-2">To make it <strong class="text-blue-600">orthonormal</strong>, divide each final wᵢ by its length ||wᵢ||.</p>
+                    </div>
+                    <div id="p4-svd" class="p4-tab-content" style="display:none;">
+                        <h4 class="font-semibold">Hack: Finding Singular Values (σ)</h4>
+                        <p class="text-sm text-slate-500 mb-2">A 4-step recipe to find the singular values of any matrix A.</p>
+                        <ol class="list-decimal list-inside space-y-2 bg-slate-100 p-4 rounded-lg">
+                            <li>Calculate the transpose, A<sup>T</sup>.</li>
+                            <li>Form the square matrix M = A<sup>T</sup>A.</li>
+                            <li>Find the eigenvalues (λ) of M.</li>
+                            <li>The singular values are the square roots: σ = √λ.</li>
+                        </ol>
+                    </div>
+                    <div id="p4-ls" class="p4-tab-content" style="display:none;">
+                        <h4 class="font-semibold">Hack: Least Squares Solution</h4>
+                        <p class="text-sm text-slate-500 mb-2">To find the "best fit" solution x̂ to a system Ax=b that has no perfect solution, you solve the <strong class="text-blue-600">Normal Equation</strong> instead.</p>
+                        <div class="bg-slate-100 p-4 rounded-lg font-mono text-center text-lg">
+                           (A<sup>T</sup>A)x̂ = A<sup>T</sup>b
+                        </div>
+                        <p class="text-sm mt-2">This is also how you find the best-fit line for a set of data points.</p>
+                        <div class="chart-container mt-4">
+                            <canvas id="leastSquaresChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+<script>
+    function showStep(prefix, step) {
+        const stepContent = document.getElementById(`${prefix}-step-${step}`);
+        if (stepContent) {
+            stepContent.style.display = stepContent.style.display === 'block' ? 'none' : 'block';
+        }
+    }
+
+    function showTab(prefix, tabId) {
+        const contents = document.querySelectorAll(`.${prefix}-tab-content`);
+        contents.forEach(content => {
+            content.style.display = 'none';
+        });
+        document.getElementById(`${prefix}-${tabId}`).style.display = 'block';
+
+        const buttons = document.querySelectorAll(`#${prefix}-tabs-buttons .tab-button`);
+        buttons.forEach(button => {
+            button.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+    }
+
+    // Chart for Playbook 2: Rank-Nullity Theorem
+    const rankNullityCtx = document.getElementById('rankNullityChart').getContext('2d');
+    new Chart(rankNullityCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Subspace Dimensions'],
+            datasets: [{
+                label: 'Rank',
+                data: [3],
+                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                borderColor: 'rgba(59, 130, 246, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Nullity',
+                data: [2],
+                backgroundColor: 'rgba(244, 63, 94, 0.7)',
+                borderColor: 'rgba(244, 63, 94, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: {
+                x: {
+                    stacked: true,
+                    max: 5,
+                    ticks: {
+                        stepSize: 1
+                    },
+                    title: {
+                        display: true,
+                        text: 'Total Columns (n=5)'
+                    }
+                },
+                y: {
+                    stacked: true
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Rank-Nullity Theorem: Rank + Nullity = n'
+                },
+                tooltip: {
+                    enabled: false
+                }
+            },
+            maintainAspectRatio: false
+        }
+    });
+
+    // Chart for Playbook 4: Least Squares Best Fit Line
+    const leastSquaresCtx = document.getElementById('leastSquaresChart').getContext('2d');
+    const dataPoints = [{x: 1, y: 0}, {x: 2, y: 3}, {x: 3, y: 4}, {x: 4, y: 4}];
+    const lineData = dataPoints.map(p => ({ x: p.x, y: -0.5 + 1.3 * p.x }));
+    
+    new Chart(leastSquaresCtx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Experimental Data',
+                data: dataPoints,
+                backgroundColor: 'rgba(244, 63, 94, 0.8)',
+                radius: 6,
+            }, {
+                label: 'Best Fit Line (y = -0.5 + 1.3x)',
+                data: lineData,
+                type: 'line',
+                borderColor: 'rgba(59, 130, 246, 0.8)',
+                borderWidth: 3,
+                fill: false,
+                tension: 0.1
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    type: 'linear',
+                    position: 'bottom',
+                     min: 0,
+                     max: 5,
+                    title: { display: true, text: 'x-values' }
+                },
+                y: {
+                    min: -1,
+                    max: 5,
+                    title: { display: true, text: 'y-values' }
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Least Squares Regression'
+                }
+            },
+            maintainAspectRatio: false,
+        }
+    });
+</script>
+</body>
+</html>
